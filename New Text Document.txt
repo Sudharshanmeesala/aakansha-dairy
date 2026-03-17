@@ -1,0 +1,80 @@
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+
+// Allow all origins for testing
+app.use(cors({
+  origin: '*',
+  credentials: true
+}));
+
+app.use(express.json());
+
+// Test endpoint
+app.get('/api/health', (req, res) => {
+  res.json({ 
+    success: true,
+    message: 'Test server is running',
+    timestamp: new Date().toISOString()
+  });
+});
+
+// Test OTP endpoint
+app.post('/api/auth/send-otp', (req, res) => {
+  console.log('Test OTP request:', req.body);
+  const { mobileNumber } = req.body;
+  
+  res.json({ 
+    success: true, 
+    message: 'OTP sent successfully',
+    debug: { otp: '123456' }
+  });
+});
+
+// Test verify OTP endpoint
+app.post('/api/auth/verify-otp', (req, res) => {
+  console.log('Test verify request:', req.body);
+  const { mobileNumber, otp } = req.body;
+  
+  res.json({
+    success: true,
+    message: 'Login successful',
+    token: 'test-token-123',
+    user: {
+      id: '123',
+      mobileNumber: mobileNumber,
+      name: 'Test User',
+      role: 'user'
+    }
+  });
+});
+
+// Test admin login
+app.post('/api/auth/admin/login', (req, res) => {
+  console.log('Test admin login:', req.body);
+  const { email, password } = req.body;
+  
+  if (email === 'aakanshameesala@gmail.com' && password === 'sudharshanmeesala') {
+    res.json({
+      success: true,
+      token: 'admin-token-123',
+      user: {
+        email: email,
+        role: 'admin',
+        name: 'Admin'
+      }
+    });
+  } else {
+    res.status(401).json({ 
+      success: false, 
+      message: 'Invalid credentials' 
+    });
+  }
+});
+
+const PORT = 5000;
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`✅ Test server running on port ${PORT}`);
+  console.log(`📝 Test endpoint: http://localhost:${PORT}/api/health`);
+});

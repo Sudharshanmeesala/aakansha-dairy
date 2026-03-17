@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OTP Test</title>
+    <style>
+        body { font-family: Arial; padding: 20px; max-width: 600px; margin: 0 auto; }
+        .container { background: #f5f5f5; padding: 20px; border-radius: 10px; }
+        input, button { padding: 10px; margin: 5px; width: 100%; box-sizing: border-box; }
+        button { background: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background: #45a049; }
+        .result { background: #fff; padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .otp-display { 
+            font-size: 48px; 
+            font-weight: bold; 
+            text-align: center; 
+            padding: 20px;
+            background: #2196F3;
+            color: white;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .error { color: red; }
+        .success { color: green; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 OTP Test Page</h1>
+        
+        <div>
+            <h3>Step 1: Send OTP</h3>
+            <input type="text" id="mobile" placeholder="Mobile Number" value="9876543210">
+            <button onclick="sendOTP()">Send OTP</button>
+        </div>
+
+        <div id="result" class="result"></div>
+        <div id="otpDisplay" class="otp-display" style="display: none;"></div>
+
+        <script>
+            async function sendOTP() {
+                const mobile = document.getElementById('mobile').value;
+                const resultDiv = document.getElementById('result');
+                const otpDiv = document.getElementById('otpDisplay');
+                
+                resultDiv.innerHTML = 'Sending...';
+                otpDiv.style.display = 'none';
+                
+                try {
+                    const response = await fetch('http://localhost:5000/api/auth/send-otp', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mobileNumber: mobile })
+                    });
+                    
+                    const data = await response.json();
+                    console.log('Server response:', data);
+                    
+                    resultDiv.innerHTML = `<pre class="${response.ok ? 'success' : 'error'}">${JSON.stringify(data, null, 2)}</pre>`;
+                    
+                    if (data.debug && data.debug.otp) {
+                        otpDiv.style.display = 'block';
+                        otpDiv.innerHTML = `🔐 OTP: ${data.debug.otp}`;
+                        
+                        // Also show in big letters
+                        alert(`Your OTP is: ${data.debug.otp}`);
+                    } else {
+                        otpDiv.style.display = 'none';
+                        alert('No OTP in response. Check console for details.');
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="error">Error: ${error.message}</div>`;
+                }
+            }
+        </script>
+    </div>
+</body>
+</html>
